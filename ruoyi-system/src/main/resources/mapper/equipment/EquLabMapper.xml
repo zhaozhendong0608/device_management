@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.equipment.mapper.EquLabMapper">
+    
+    <resultMap type="EquLab" id="EquLabResult">
+        <result property="labId"    column="lab_id"    />
+        <result property="labName"    column="lab_name"    />
+        <result property="leader"    column="leader"    />
+        <result property="phone"    column="phone"    />
+        <result property="email"    column="email"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="deviceCount" column="device_count" />
+    </resultMap>
+
+    <sql id="selectEquLabVo">
+        select lab_id, lab_name, leader, phone, email, status, del_flag, create_by, create_time, update_by, update_time, remark,
+               (select count(1) from equ_device where lab_id = equ_lab.lab_id and del_flag = '0') as device_count
+        from equ_lab
+    </sql>
+
+    <select id="selectEquLabList" parameterType="EquLab" resultMap="EquLabResult">
+        <include refid="selectEquLabVo"/>
+        <where>  
+            del_flag = '0'
+            <if test="labName != null  and labName != ''"> and lab_name like concat('%', #{labName}, '%')</if>
+            <if test="leader != null  and leader != ''"> and leader = #{leader}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectEquLabByLabId" parameterType="Long" resultMap="EquLabResult">
+        <include refid="selectEquLabVo"/>
+        where lab_id = #{labId} and del_flag = '0'
+    </select>
+        
+    <insert id="insertEquLab" parameterType="EquLab" useGeneratedKeys="true" keyProperty="labId">
+        insert into equ_lab
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="labName != null and labName != ''">lab_name,</if>
+            <if test="leader != null">leader,</if>
+            <if test="phone != null">phone,</if>
+            <if test="email != null">email,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="labName != null and labName != ''">#{labName},</if>
+            <if test="leader != null">#{leader},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="email != null">#{email},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEquLab" parameterType="EquLab">
+        update equ_lab
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="labName != null and labName != ''">lab_name = #{labName},</if>
+            <if test="leader != null">leader = #{leader},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where lab_id = #{labId}
+    </update>
+
+    <delete id="deleteEquLabByLabId" parameterType="Long">
+        update equ_lab set del_flag = '2' where lab_id = #{labId}
+    </delete>
+
+    <delete id="deleteEquLabByLabIds" parameterType="String">
+        update equ_lab set del_flag = '2' where lab_id in 
+        <foreach item="labId" collection="array" open="(" separator="," close=")">
+            #{labId}
+        </foreach>
+    </delete>
+</mapper>

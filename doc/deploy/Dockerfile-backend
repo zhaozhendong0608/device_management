@@ -1,0 +1,25 @@
+# 后端镜像构建 (AMD64)
+FROM eclipse-temurin:17-jre-focal
+
+# 维护者信息
+LABEL maintainer="ruoyi"
+
+# 解决时区问题
+ENV TZ=Asia/Shanghai
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+# 创建容器内目录
+RUN mkdir -p /home/ruoyi/uploadPath
+
+# 复制后端 jar 包
+# 注意：文件名需根据 package.sh 编译出的结果保持一致
+COPY ./ruoyi-admin.jar /home/ruoyi/ruoyi-admin.jar
+
+# 挂载目录
+VOLUME /home/ruoyi/uploadPath
+
+# 启动命令
+ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "/home/ruoyi/ruoyi-admin.jar"]
+
+# 暴露端口
+EXPOSE 8080

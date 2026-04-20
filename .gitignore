@@ -45,3 +45,16 @@ nbdist/
 !*/build/*.java
 !*/build/*.html
 !*/build/*.xml
+
+# AI & IDE
+.agent/
+.vscode/
+
+# Packaging Assets
+*.tar
+*.zip
+doc/deploy_full_v1/
+doc/offline_package_*/
+
+# OS
+.DS_Store

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.equipment.mapper.EquInspectRecordMapper">
+    
+    <resultMap type="EquInspectRecord" id="EquInspectRecordResult">
+        <result property="recordId"    column="record_id"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="inspectDate"    column="inspect_date"    />
+        <result property="inspectOrg"    column="inspect_org"    />
+        <result property="certificateNo"    column="certificate_no"    />
+        <result property="inspectResult"    column="inspect_result"    />
+        <result property="certificateFile"    column="certificate_file"    />
+        <result property="nextInspectDate"    column="next_inspect_date"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectEquInspectRecordVo">
+        select record_id, device_id, inspect_date, inspect_org, certificate_no, inspect_result, certificate_file, next_inspect_date, create_by, create_time, update_by, update_time, remark from equ_inspect_record
+    </sql>
+
+    <select id="selectEquInspectRecordList" parameterType="EquInspectRecord" resultMap="EquInspectRecordResult">
+        <include refid="selectEquInspectRecordVo"/>
+        <where>  
+            <if test="deviceId != null "> and device_id = #{deviceId}</if>
+            <if test="inspectDate != null "> and inspect_date = #{inspectDate}</if>
+            <if test="certificateNo != null  and certificateNo != ''"> and certificate_no = #{certificateNo}</if>
+            <if test="inspectResult != null  and inspectResult != ''"> and inspect_result = #{inspectResult}</if>
+        </where>
+    </select>
+    
+    <select id="selectEquInspectRecordByRecordId" parameterType="Long" resultMap="EquInspectRecordResult">
+        <include refid="selectEquInspectRecordVo"/>
+        where record_id = #{recordId}
+    </select>
+        
+    <insert id="insertEquInspectRecord" parameterType="EquInspectRecord" useGeneratedKeys="true" keyProperty="recordId">
+        insert into equ_inspect_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">device_id,</if>
+            <if test="inspectDate != null">inspect_date,</if>
+            <if test="inspectOrg != null">inspect_org,</if>
+            <if test="certificateNo != null">certificate_no,</if>
+            <if test="inspectResult != null">inspect_result,</if>
+            <if test="certificateFile != null">certificate_file,</if>
+            <if test="nextInspectDate != null">next_inspect_date,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="inspectDate != null">#{inspectDate},</if>
+            <if test="inspectOrg != null">#{inspectOrg},</if>
+            <if test="certificateNo != null">#{certificateNo},</if>
+            <if test="inspectResult != null">#{inspectResult},</if>
+            <if test="certificateFile != null">#{certificateFile},</if>
+            <if test="nextInspectDate != null">#{nextInspectDate},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEquInspectRecord" parameterType="EquInspectRecord">
+        update equ_inspect_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="inspectDate != null">inspect_date = #{inspectDate},</if>
+            <if test="inspectOrg != null">inspect_org = #{inspectOrg},</if>
+            <if test="certificateNo != null">certificate_no = #{certificateNo},</if>
+            <if test="inspectResult != null">inspect_result = #{inspectResult},</if>
+            <if test="certificateFile != null">certificate_file = #{certificateFile},</if>
+            <if test="nextInspectDate != null">next_inspect_date = #{nextInspectDate},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where record_id = #{recordId}
+    </update>
+
+    <delete id="deleteEquInspectRecordByRecordId" parameterType="Long">
+        delete from equ_inspect_record where record_id = #{recordId}
+    </delete>
+
+    <delete id="deleteEquInspectRecordByRecordIds" parameterType="String">
+        delete from equ_inspect_record where record_id in 
+        <foreach item="recordId" collection="array" open="(" separator="," close=")">
+            #{recordId}
+        </foreach>
+    </delete>
+</mapper>

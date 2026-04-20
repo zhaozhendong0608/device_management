@@ -1,0 +1,68 @@
+version: '3'
+
+services:
+  # MySQL 数据库
+  ruoyi-mysql:
+    image: mysql:8.0
+    container_name: ruoyi-mysql
+    ports:
+      - "3306:3306"
+    env_file:
+      - .env
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-root}
+      - MYSQL_DATABASE=ruoyi_device
+      - LANG=C.UTF-8
+    volumes:
+      - ./mysql/data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d
+    command: [
+      'mysqld',
+      '--character-set-server=utf8mb4',
+      '--collation-server=utf8mb4_unicode_ci',
+      '--init-connect=SET NAMES utf8mb4',
+      '--lower_case_table_names=1'
+    ]
+    restart: always
+
+  # Redis 缓存
+  ruoyi-redis:
+    image: redis:latest
+    container_name: ruoyi-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis/data:/data
+    restart: always
+
+  # 后端服务
+  ruoyi-backend:
+    image: ruoyi-backend:latest
+    container_name: ruoyi-backend
+    depends_on:
+      - ruoyi-mysql
+      - ruoyi-redis
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_DRUID_MASTER_URL=jdbc:mysql://ruoyi-mysql:3306/ruoyi_device?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_DRUID_MASTER_USERNAME=root
+      - SPRING_DATASOURCE_DRUID_MASTER_PASSWORD=${MYSQL_ROOT_PASSWORD:-root}
+      - SPRING_DATA_REDIS_HOST=ruoyi-redis
+    volumes:
+      - ./uploadPath:/home/ruoyi/uploadPath
+    restart: always
+
+  # 前端服务
+  ruoyi-frontend:
+    image: ruoyi-frontend:latest
+    container_name: ruoyi-frontend
+    depends_on:
+      - ruoyi-backend
+    ports:
+      - "80:80"
+    restart: always
+
+networks:
+  default:
+    name: ruoyi-network

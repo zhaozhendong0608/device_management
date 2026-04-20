@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.equipment.mapper.EquDeviceMapper">
+    
+    <resultMap type="EquDevice" id="EquDeviceResult">
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="deviceModel"    column="device_model"    />
+        <result property="deviceSn"    column="device_sn"    />
+        <result property="factorySn"    column="factory_sn"    />
+        <result property="deviceType"    column="device_type"    />
+        <result property="labId"    column="lab_id"    />
+        <result property="lastInspectDate"    column="last_inspect_date"    />
+        <result property="inspectCycle"    column="inspect_cycle"    />
+        <result property="nextInspectDate"    column="next_inspect_date"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="labName"    column="lab_name"    />
+    </resultMap>
+
+    <sql id="selectEquDeviceVo">
+        select d.device_id, d.device_name, d.device_model, d.device_sn, d.factory_sn, d.device_type, d.lab_id, d.last_inspect_date, d.inspect_cycle, d.next_inspect_date, d.status, d.del_flag, d.create_by, d.create_time, d.update_by, d.update_time, d.remark,
+               l.lab_name
+        from equ_device d
+        left join equ_lab l on d.lab_id = l.lab_id
+    </sql>
+
+    <select id="selectEquDeviceList" parameterType="EquDevice" resultMap="EquDeviceResult">
+        <include refid="selectEquDeviceVo"/>
+        <where>  
+            d.del_flag = '0'
+            <if test="deviceName != null  and deviceName != ''"> and d.device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="deviceModel != null  and deviceModel != ''"> and d.device_model = #{deviceModel}</if>
+            <if test="deviceSn != null  and deviceSn != ''"> and d.device_sn = #{deviceSn}</if>
+            <if test="deviceType != null  and deviceType != ''"> and d.device_type = #{deviceType}</if>
+            <if test="labId != null "> and d.lab_id = #{labId}</if>
+            <if test="status != null  and status != ''"> and d.status = #{status}</if>
+        </where>
+        order by d.next_inspect_date asc
+    </select>
+    
+    <select id="selectEquDeviceByDeviceId" parameterType="Long" resultMap="EquDeviceResult">
+        <include refid="selectEquDeviceVo"/>
+        where d.device_id = #{deviceId} and d.del_flag = '0'
+    </select>
+        
+    <insert id="insertEquDevice" parameterType="EquDevice" useGeneratedKeys="true" keyProperty="deviceId">
+        insert into equ_device
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deviceName != null and deviceName != ''">device_name,</if>
+            <if test="deviceModel != null">device_model,</if>
+            <if test="deviceSn != null">device_sn,</if>
+            <if test="factorySn != null">factory_sn,</if>
+            <if test="deviceType != null">device_type,</if>
+            <if test="labId != null">lab_id,</if>
+            <if test="lastInspectDate != null">last_inspect_date,</if>
+            <if test="inspectCycle != null">inspect_cycle,</if>
+            <if test="nextInspectDate != null">next_inspect_date,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deviceName != null and deviceName != ''">#{deviceName},</if>
+            <if test="deviceModel != null">#{deviceModel},</if>
+            <if test="deviceSn != null">#{deviceSn},</if>
+            <if test="factorySn != null">#{factorySn},</if>
+            <if test="deviceType != null">#{deviceType},</if>
+            <if test="labId != null">#{labId},</if>
+            <if test="lastInspectDate != null">#{lastInspectDate},</if>
+            <if test="inspectCycle != null">#{inspectCycle},</if>
+            <if test="nextInspectDate != null">#{nextInspectDate},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEquDevice" parameterType="EquDevice">
+        update equ_device
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deviceName != null and deviceName != ''">device_name = #{deviceName},</if>
+            <if test="deviceModel != null">device_model = #{deviceModel},</if>
+            <if test="deviceSn != null">device_sn = #{deviceSn},</if>
+            <if test="factorySn != null">factory_sn = #{factorySn},</if>
+            <if test="deviceType != null">device_type = #{deviceType},</if>
+            <if test="labId != null">lab_id = #{labId},</if>
+            <if test="lastInspectDate != null">last_inspect_date = #{lastInspectDate},</if>
+            <if test="inspectCycle != null">inspect_cycle = #{inspectCycle},</if>
+            <if test="nextInspectDate != null">next_inspect_date = #{nextInspectDate},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where device_id = #{deviceId}
+    </update>
+
+    <delete id="deleteEquDeviceByDeviceId" parameterType="Long">
+        update equ_device set del_flag = '2' where device_id = #{deviceId}
+    </delete>
+
+    <delete id="deleteEquDeviceByDeviceIds" parameterType="String">
+        update equ_device set del_flag = '2' where device_id in 
+        <foreach item="deviceId" collection="array" open="(" separator="," close=")">
+            #{deviceId}
+        </foreach>
+    </delete>
+    <select id="selectDeviceStats" resultType="java.util.Map">
+        select 
+            count(1) as total,
+            sum(case when status = '0' then 1 else 0 end) as normal,
+            sum(case when status = '1' then 1 else 0 end) as warning,
+            sum(case when status = '2' then 1 else 0 end) as overdue
+        from equ_device
+        where del_flag = '0'
+    </select>
+</mapper>
